@@ -21,6 +21,7 @@
 #include <boost/serialization/tracking.hpp>
 
 #include "daily/utility/CompactOptional.hpp"
+#include "daily/utility/EnumMask.hpp"
 
 namespace daily {
 
@@ -39,12 +40,26 @@ void serialize(Archive& ar, compact_optional<T, Sentinel>& value, unsigned /*ver
   }
 }
 
+// Serialises an EnumMask as its underlying bit storage.
+template <typename Archive, typename Enum>
+void serialize(Archive& ar, EnumMask<Enum>& value, unsigned /*version*/) {
+  if constexpr(Archive::is_loading::value) {
+    typename EnumMask<Enum>::StorageType raw{};
+    ar & raw;
+    value = EnumMask<Enum>::from_bits(raw);
+  }
+  else {
+    typename EnumMask<Enum>::StorageType raw = value.value();
+    ar & raw;
+  }
+}
+
 } // namespace daily
 
 // By default Boost serialises a class with class information and tracking,
 // which costs a call through its serializer for each value and doubles the
-// time to serialise a struct of them. A compact_optional is a plain value, so
-// it's written as one.
+// time to serialise a struct of them. compact_optional and EnumMask are plain
+// values, so they're written as ones.
 namespace boost::serialization {
 
 template <typename T, T Sentinel>
@@ -56,6 +71,20 @@ struct implementation_level_impl<const daily::compact_optional<T, Sentinel>> {
 
 template <typename T, T Sentinel>
 struct tracking_level<daily::compact_optional<T, Sentinel>> {
+  using tag = mpl::integral_c_tag;
+  using type = mpl::int_<track_never>;
+  BOOST_STATIC_CONSTANT(int, value = type::value);
+};
+
+template <typename Enum>
+struct implementation_level_impl<const daily::EnumMask<Enum>> {
+  using tag = mpl::integral_c_tag;
+  using type = mpl::int_<object_serializable>;
+  BOOST_STATIC_CONSTANT(int, value = type::value);
+};
+
+template <typename Enum>
+struct tracking_level<daily::EnumMask<Enum>> {
   using tag = mpl::integral_c_tag;
   using type = mpl::int_<track_never>;
   BOOST_STATIC_CONSTANT(int, value = type::value);

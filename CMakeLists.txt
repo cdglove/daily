@@ -161,6 +161,7 @@ target_sources(daily_utility
     BASE_DIRS include
     FILES
       include/daily/utility/CompactOptional.hpp
+      include/daily/utility/EnumMask.hpp
       include/daily/CompactOptional.hpp
       include/daily/support/BoostSerialization.hpp
 )
@@ -249,6 +250,7 @@ if(DAILY_BUILD_TESTING)
     test/test-daily-synchronisation-TicketGate.cpp
     test/test-daily-trace-Log.cpp
     test/test-daily-utility-CompactOptional.cpp
+    test/test-daily-utility-EnumMask.cpp
     test/test-daily-support-BoostSerialization.cpp)
   target_link_libraries(
     test-daily
