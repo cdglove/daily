@@ -88,20 +88,22 @@ class SegmentedSequence
       boost::stl_interfaces::element_layout::discontiguous>;
 
   template <bool IsConst>
-  class iterator_impl
-      : public boost::stl_interfaces::iterator_interface<
-            iterator_impl<IsConst>,
-            std::random_access_iterator_tag,
-            T,
-            std::conditional_t<IsConst, T const&, T&>,
-            std::conditional_t<IsConst, T const*, T*>> {
+  class iterator_impl;
+
+  template <bool IsConst>
+  using iterator_base = boost::stl_interfaces::iterator_interface<
+#if !BOOST_STL_INTERFACES_USE_DEDUCED_THIS
+      iterator_impl<IsConst>,
+#endif
+      std::random_access_iterator_tag,
+      T,
+      std::conditional_t<IsConst, T const&, T&>,
+      std::conditional_t<IsConst, T const*, T*>>;
+
+  template <bool IsConst>
+  class iterator_impl : public iterator_base<IsConst> {
    private:
-    using base_type = boost::stl_interfaces::iterator_interface<
-        iterator_impl<IsConst>,
-        std::random_access_iterator_tag,
-        T,
-        std::conditional_t<IsConst, T const&, T&>,
-        std::conditional_t<IsConst, T const*, T*>>;
+    using base_type = iterator_base<IsConst>;
     using container_iterator = std::conditional_t<
         IsConst,
         typename std::vector<std::vector<T>>::const_iterator,
